@@ -1,0 +1,194 @@
+//
+//  BottomSheetVC.swift
+//  Todo
+//
+//  Created by Archana Kumari on 07/10/25.
+//
+
+import UIKit
+
+protocol BottomSheetVCDelegate: AnyObject {
+    func addButtonTapped(withText text: String?, dueDate: String?)
+}
+
+class BottomSheetVC: UIViewController {
+    
+    let sidePadding:CGFloat = 20
+    
+    let taskField: UITextField = {
+        let textField = UITextField()
+        textField.placeholder = "Name"
+        textField.translatesAutoresizingMaskIntoConstraints = false
+        
+        textField.layer.cornerRadius = 10
+        textField.layer.borderWidth = 2
+        textField.layer.borderColor = UIColor.systemGray4.cgColor
+        
+        textField.textColor = .label
+        textField.tintColor = .label
+        textField.textAlignment = .center
+        textField.font = UIFont.preferredFont(forTextStyle: .title2)
+        textField.adjustsFontSizeToFitWidth = true
+        textField.minimumFontSize = 12
+        
+        textField.backgroundColor = .tertiarySystemBackground
+        textField.autocorrectionType = .no
+        textField.returnKeyType = .go
+        return textField
+    }()
+    
+    let dateTextField: UITextField = {
+        let textField = UITextField()
+        textField.placeholder = "Select Due Date"
+        textField.borderStyle = .roundedRect
+        return textField
+    }()
+    
+    let datePicker = UIDatePicker()
+    
+    let cancelButton: UIButton = {
+        let button = UIButton()
+        button.backgroundColor = .systemOrange
+        button.setTitle("Cancel", for: .normal)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.layer.cornerRadius = 10
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        return button
+    }()
+    
+    let addButton: UIButton = {
+        let button = UIButton()
+        button.backgroundColor = .systemPurple
+        button.setTitle("Add Todo", for: .normal)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.layer.cornerRadius = 10
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        return button
+    }()
+    
+    var delegate: BottomSheetVCDelegate?
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        self.title = "Add Todo Item"
+        
+        configureTaskField()
+        configureDateField()
+        configureAddButton()
+        configureCancelButton()
+    }
+    
+    @objc func datePickerValueChanged() {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateTextField.text = dateFormatter.string(from: datePicker.date)
+    }
+    
+    @objc func doneButtonTapped() {
+        dateTextField.resignFirstResponder()
+    }
+    
+    @objc func addButtonTapped(){
+        delegate?.addButtonTapped(withText: taskField.text, dueDate: dateTextField.text)
+        resetValues()
+        self.dismiss(animated: true, completion: nil)
+    }
+    
+    @objc func cancelButtonTapped(){
+        resetValues()
+        self.dismiss(animated: true, completion: nil)
+    }
+    
+    func resetValues() {
+        taskField.text = ""
+        dateTextField.text = ""
+        dateTextField.resignFirstResponder()
+    }
+    
+    func configureTaskField(){
+        view.addSubview(taskField)
+        
+        NSLayoutConstraint.activate([
+            taskField.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            taskField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: sidePadding),
+            taskField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -sidePadding),
+            taskField.heightAnchor.constraint(equalToConstant: 55)
+        ])
+    }
+    
+    func configureDateField() {
+        view.addSubview(dateTextField)
+        
+        dateTextField.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            dateTextField.topAnchor.constraint(equalTo: taskField.bottomAnchor, constant: 10),
+            dateTextField.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            dateTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: sidePadding),
+            dateTextField.widthAnchor.constraint(equalToConstant: 200),
+            dateTextField.heightAnchor.constraint(equalToConstant: 55)
+        ])
+        
+        setupDatePicker()
+    }
+    
+    func setupDatePicker() {
+        datePicker.datePickerMode = .date
+        if #available(iOS 13.4, *) {
+            datePicker.preferredDatePickerStyle = .wheels
+        }
+        datePicker.addTarget(self, action: #selector(datePickerValueChanged), for: .valueChanged)
+        
+        // Container with padding
+        let containerView = UIView(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 260))
+        containerView.addSubview(datePicker)
+        datePicker.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            datePicker.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 10),
+            datePicker.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -10),
+            datePicker.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 10),
+            datePicker.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -10)
+        ])
+        
+        dateTextField.inputView = containerView
+        
+        // Setup toolbar as before with Done button
+        let toolbar = UIToolbar()
+        toolbar.sizeToFit()
+        let doneButton = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(doneButtonTapped))
+        toolbar.setItems([doneButton], animated: false)
+        dateTextField.inputAccessoryView = toolbar
+    }
+    
+    
+    func configureAddButton(){
+        view.addSubview(addButton)
+        addButton.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
+        
+        
+        NSLayoutConstraint.activate([
+            addButton.topAnchor.constraint(equalTo: dateTextField.bottomAnchor, constant: 15),
+            addButton.trailingAnchor.constraint(equalTo: dateTextField.trailingAnchor),
+            addButton.widthAnchor.constraint(equalToConstant: 175),
+            addButton.heightAnchor.constraint(equalToConstant: 55),
+            //addButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 20),
+        ])
+    }
+    
+    func configureCancelButton(){
+        view.addSubview(cancelButton)
+        cancelButton.addTarget(self, action: #selector(cancelButtonTapped), for: .touchUpInside)
+        
+        NSLayoutConstraint.activate([
+            cancelButton.topAnchor.constraint(equalTo: dateTextField.bottomAnchor, constant: 15),
+            cancelButton.leadingAnchor.constraint(equalTo: dateTextField.leadingAnchor),
+            cancelButton.widthAnchor.constraint(equalToConstant: 175),
+            cancelButton.heightAnchor.constraint(equalToConstant: 55),
+           //cancelButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 20),
+        ])
+    }
+    
+    
+}
