@@ -172,8 +172,7 @@ class BottomSheetVC: UIViewController {
             addButton.topAnchor.constraint(equalTo: dateTextField.bottomAnchor, constant: 15),
             addButton.trailingAnchor.constraint(equalTo: dateTextField.trailingAnchor),
             addButton.widthAnchor.constraint(equalToConstant: 175),
-            addButton.heightAnchor.constraint(equalToConstant: 55),
-            //addButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 20),
+            addButton.heightAnchor.constraint(equalToConstant: 55)
         ])
     }
     
@@ -185,10 +184,8 @@ class BottomSheetVC: UIViewController {
             cancelButton.topAnchor.constraint(equalTo: dateTextField.bottomAnchor, constant: 15),
             cancelButton.leadingAnchor.constraint(equalTo: dateTextField.leadingAnchor),
             cancelButton.widthAnchor.constraint(equalToConstant: 175),
-            cancelButton.heightAnchor.constraint(equalToConstant: 55),
-           //cancelButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 20),
+            cancelButton.heightAnchor.constraint(equalToConstant: 55)
         ])
     }
-    
     
 }

@@ -110,7 +110,7 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: TodoItemTVC.reuseId) as? TodoItemTVC else {
             return UITableViewCell()
         }
-        cell.setData(with: todoList[indexPath.row].title)
+        cell.setData(with: todoList[indexPath.row].title, dueDate: todoList[indexPath.row].dueDate)
         return cell
     }
 }

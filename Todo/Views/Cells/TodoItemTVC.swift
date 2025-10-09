@@ -16,6 +16,18 @@ class TodoItemTVC: UITableViewCell {
     let taskTitleLabel: UILabel = {
         let titleLabel = UILabel()
         titleLabel.textAlignment = .left
+        titleLabel.textColor = .label
+        titleLabel.font = UIFont.preferredFont(forTextStyle: .body)
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.75
+        titleLabel.lineBreakMode = .byWordWrapping
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        return titleLabel
+    }()
+    
+    let dateLabel: UILabel = {
+        let titleLabel = UILabel()
+        titleLabel.textAlignment = .left
         titleLabel.textColor = .secondaryLabel
         titleLabel.font = UIFont.preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontSizeToFitWidth = true
@@ -25,12 +37,12 @@ class TodoItemTVC: UITableViewCell {
         return titleLabel
     }()
     
-    let hStack: UIStackView = {
+    let vStack: UIStackView = {
         let stackView = UIStackView()
-        stackView.axis = .horizontal
-        stackView.alignment = .center
+        stackView.axis = .vertical
+        //stackView.alignment = .center
         stackView.distribution = .fillProportionally
-        stackView.spacing = 20
+        stackView.spacing = 5
         stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
@@ -44,20 +56,24 @@ class TodoItemTVC: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func setData(with tasktitle: String) {
-        
+    func setData(with tasktitle: String, dueDate: Date = .now) {
         taskTitleLabel.text = tasktitle
+        
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateLabel.text = dateFormatter.string(from: dueDate)
     }
     
     func configureCell() {
-        hStack.addArrangedSubview(taskTitleLabel)
+        vStack.addArrangedSubview(taskTitleLabel)
+        vStack.addArrangedSubview(dateLabel)
         
-        contentView.addSubview(hStack)
+        contentView.addSubview(vStack)
         NSLayoutConstraint.activate([
-            hStack.topAnchor.constraint(equalTo: topAnchor, constant: cellSpacing),
-            hStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            hStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            hStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -cellSpacing)
+            vStack.topAnchor.constraint(equalTo: topAnchor, constant: cellSpacing),
+            vStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            vStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
+            vStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -cellSpacing)
         ])
     }
     
