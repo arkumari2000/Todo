@@ -36,6 +36,15 @@ class ViewController: UIViewController {
     }
     
     @objc func addTodoButtonTapped() {
+        addTodoBottomSheet.isEditEnable = false
+        openBottomSheet()
+    }
+    
+    func openBottomSheet(forTodoItem item: TodoItem? = nil, isEditing: Bool = false) {
+        if isEditing {
+            addTodoBottomSheet.todoItem = item
+            addTodoBottomSheet.isEditEnable = true
+        }
         let navVC = UINavigationController(rootViewController: addTodoBottomSheet)
         navVC.modalPresentationStyle = .pageSheet
         
@@ -113,6 +122,42 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
         cell.setData(with: todoList[indexPath.row].title, dueDate: todoList[indexPath.row].dueDate)
         return cell
     }
+    
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let todoItem = todoList[indexPath.item]
+        
+        let deleteAction = makeDeleteAction(for: todoItem, at: indexPath, tableView: tableView)
+        let editAction = editAction(for: todoItem, at: indexPath, tableView: tableView)
+        let configuration = UISwipeActionsConfiguration(actions: [deleteAction, editAction])
+        configuration.performsFirstActionWithFullSwipe = true
+        return configuration
+    }
+}
+
+// Actions
+private extension ViewController {
+    
+    func editAction(for todoItem: TodoItem, at indexPath: IndexPath, tableView: UITableView) -> UIContextualAction {
+        let action = UIContextualAction(style: .destructive, title: "Edit") { [weak self] (_, _, completionHandler) in
+            guard let self = self else { return }
+            openBottomSheet(forTodoItem: todoItem, isEditing: true)
+            completionHandler(true)
+        }
+        action.backgroundColor = .systemPurple
+        return action
+    }
+
+    func makeDeleteAction(for todoItem: TodoItem, at indexPath: IndexPath, tableView: UITableView) -> UIContextualAction {
+        let action = UIContextualAction(style: .destructive, title: "Delete") { [weak self] (_, _, completionHandler) in
+            guard let self = self else { return }
+            try? TodoItemDataManager.shared.deleteTodoItem(todoItem)
+            fetchTodoList()
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+            completionHandler(true)
+        }
+        action.backgroundColor = .systemRed
+        return action
+    }
 }
 
 extension ViewController: BottomSheetVCDelegate {
@@ -122,7 +167,17 @@ extension ViewController: BottomSheetVCDelegate {
         dateFormatter.dateStyle = .medium
         guard let title = text, let dueDate = dueDate, let date = dateFormatter.date(from: dueDate) else { return }
         let todoItem = TodoItem(title: title, dueDate: date)
-        TodoItemDataManager.shared.addTodo(withTodoitem: todoItem)
+        try! TodoItemDataManager.shared.addTodo(withTodoitem: todoItem)
+        
+        fetchTodoList()
+        todoListTableView.reloadData()
+    }
+    
+    func editButtonTapped(withNewDate date: String?, forTodo item: TodoItem) {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        guard let dueDate = date, let newDueDate = dateFormatter.date(from: dueDate) else { return }
+        try! TodoItemDataManager.shared.updateTodoItem(withNewDate: newDueDate, item: item)
         
         fetchTodoList()
         todoListTableView.reloadData()

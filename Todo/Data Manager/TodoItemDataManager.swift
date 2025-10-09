@@ -24,7 +24,18 @@ class TodoItemDataManager {
         return try context.fetch(descriptor)
     }
     
-    func addTodo(withTodoitem todoItem: TodoItem) {
+    func addTodo(withTodoitem todoItem: TodoItem) throws {
         context.insert(todoItem)
+        try context.save()
+    }
+    
+    func deleteTodoItem(_ item: TodoItem) throws {
+        context.delete(item)
+        try context.save()
+    }
+    
+    func updateTodoItem(withNewDate dueDate: Date, item: TodoItem) throws {
+        item.dueDate = dueDate
+        try context.save()
     }
 }
