@@ -123,6 +123,8 @@ class BottomSheetVC: UIViewController {
     func configureTaskField(){
         view.addSubview(taskField)
         taskField.isUserInteractionEnabled = !isEditEnable
+        taskField.text = isEditEnable ? todoItem?.title : ""
+        taskField.textColor = isEditEnable ? .secondaryLabel : .label
         
         NSLayoutConstraint.activate([
             taskField.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
