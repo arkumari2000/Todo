@@ -37,6 +37,7 @@ class ViewController: UIViewController {
     
     @objc func addTodoButtonTapped() {
         addTodoBottomSheet.isEditEnable = false
+        addTodoBottomSheet.todoItem = nil
         openBottomSheet()
     }
     

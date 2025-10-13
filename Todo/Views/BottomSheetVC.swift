@@ -82,12 +82,19 @@ class BottomSheetVC: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        self.title = isEditEnable ? "Edit Todo Item" : "Add Todo Item"
         
         configureTaskField()
         configureDateField()
         configureAddButton()
         configureCancelButton()
+        configureData()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        self.title = isEditEnable ? "Edit Todo Item" : "Add Todo Item"
+        
+        configureData()
     }
     
     @objc func datePickerValueChanged() {
@@ -98,7 +105,7 @@ class BottomSheetVC: UIViewController {
         dateTextField.resignFirstResponder()
     }
     
-    @objc func addButtonTapped(){
+    @objc func addButtonTapped() {
         if isEditEnable, let todoItem = todoItem {
             delegate?.editButtonTapped(withNewDate: dateTextField.text, forTodo: todoItem)
             isEditEnable = false
@@ -120,12 +127,30 @@ class BottomSheetVC: UIViewController {
         dateTextField.resignFirstResponder()
     }
     
+    func configureData() {
+        if isEditEnable {
+            taskField.textColor = .secondaryLabel
+            taskField.isUserInteractionEnabled = false
+            taskField.text = todoItem?.title
+            
+            dateTextField.text = dateFormatter.string(from: todoItem?.dueDate ?? .now)
+            datePicker.date = todoItem?.dueDate ?? .now
+        } else {
+            taskField.textColor = .label
+            taskField.isUserInteractionEnabled = true
+            taskField.text = ""
+            
+            dateTextField.text = ""
+            datePicker.date = .now
+        }
+        
+        let title = isEditEnable ? "Edit Todo" : "Add Todo"
+        addButton.setTitle(title, for: .normal)
+    }
+    
     func configureTaskField(){
         view.addSubview(taskField)
-        taskField.isUserInteractionEnabled = !isEditEnable
-        taskField.text = isEditEnable ? todoItem?.title : ""
-        taskField.textColor = isEditEnable ? .secondaryLabel : .label
-        
+
         NSLayoutConstraint.activate([
             taskField.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
             taskField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: sidePadding),
@@ -146,12 +171,11 @@ class BottomSheetVC: UIViewController {
             dateTextField.heightAnchor.constraint(equalToConstant: 55)
         ])
         
-        setupDatePicker()
+        configureDatePicker()
     }
     
-    func setupDatePicker() {
+    func configureDatePicker() {
         datePicker.datePickerMode = .date
-        datePicker.date = isEditEnable ? (todoItem?.dueDate ?? .now) : .now
         if #available(iOS 13.4, *) {
             datePicker.preferredDatePickerStyle = .wheels
         }
@@ -181,8 +205,6 @@ class BottomSheetVC: UIViewController {
     
     func configureAddButton(){
         view.addSubview(addButton)
-        let title = isEditEnable ? "Edit Todo" : "Add Todo"
-        addButton.setTitle(title, for: .normal)
         addButton.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
         
         
@@ -205,5 +227,4 @@ class BottomSheetVC: UIViewController {
             cancelButton.heightAnchor.constraint(equalToConstant: 55)
         ])
     }
-    
 }
